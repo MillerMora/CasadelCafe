@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Panel de administración | Casa del Café</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="CSS/styles.css" rel="stylesheet">
+</head>
+
+<body data-raiz="../">
+
+    <nav class="navbar navbar-expand-lg sticky-top" data-bs-theme="dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="../index.html">☕ Casa del Café</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                aria-controls="menuPrincipal" aria-expanded="false" aria-label="Mostrar menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menuPrincipal">
+                <ul class="navbar-nav ms-auto gap-lg-2 align-items-lg-center">
+                    <li class="nav-item"><a class="nav-link" href="../index.html">Productos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="reservas.html">Reservas</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="carrito.html">🛒 Carrito
+                            <span class="badge bg-warning text-dark" id="contadorCarrito">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item d-none" data-rol="staff">
+                        <a class="nav-link active" aria-current="page" href="admin.html">Panel admin</a>
+                    </li>
+                    <li class="nav-item d-none" data-sesion="si"><span class="nav-link" id="saludo"></span></li>
+                    <li class="nav-item d-none" data-sesion="si">
+                        <a class="nav-link" href="#" data-accion="salir">Salir</a>
+                    </li>
+                    <li class="nav-item" data-sesion="no">
+                        <a class="nav-link" href="login.html">Iniciar sesión</a>
+                    </li>
+                    <li class="nav-item" data-sesion="no">
+                        <a class="btn btn-sm btn-main" href="registro.html">Registrarse</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4">
+        <!-- Se muestra si NO hay un usuario del personal con sesión iniciada -->
+        <div id="sinAcceso" class="alert alert-warning d-none">
+            Solo personal autorizado. <a href="login.html">Inicia sesión</a> (admin@cafeteria.test / Cafe1234!).
+        </div>
+
+        <div class="row g-3" id="panelAdmin">
+
+            <!-- ===== Menú lateral ===== -->
+            <div class="col-lg-2">
+                <div class="nav flex-lg-column gap-1 side">
+                    <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-mesas">Mesas</button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-reservas">Reservas</button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-inventario">Inventario</button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-facturacion">Facturación</button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-usuarios">Usuarios</button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-ranking">Ranking semanal</button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-cola">Cola de preparación</button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-caja">Caja y cambio</button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-alertas">Alertas</button>
+                </div>
+            </div>
+
+            <!-- ===== Contenido de cada pestaña ===== -->
+            <div class="col-lg-10">
+                <div class="tab-content">
+
+                    <!-- Mesas -->
+                    <div class="tab-pane fade show active" id="tab-mesas">
+                        <h4 class="mb-3">Mesas</h4>
+                        <div class="row g-2 mb-3">
+                            <div class="col-3 col-md-2"><div class="mesa libre" data-id="1" data-puestos="2">M1<br><small>2 puestos</small></div></div>
+                            <div class="col-3 col-md-2"><div class="mesa libre" data-id="2" data-puestos="2">M2<br><small>2 puestos</small></div></div>
+                            <div class="col-3 col-md-2"><div class="mesa libre" data-id="3" data-puestos="2">M3<br><small>2 puestos</small></div></div>
+                            <div class="col-3 col-md-2"><div class="mesa libre" data-id="4" data-puestos="4">M4<br><small>4 puestos</small></div></div>
+                            <div class="col-3 col-md-2"><div class="mesa libre" data-id="5" data-puestos="4">M5<br><small>4 puestos</small></div></div>
+                            <div class="col-3 col-md-2"><div class="mesa ocup" data-id="6" data-puestos="4">M6<br><small>4 puestos</small></div></div>
+                            <div class="col-3 col-md-2"><div class="mesa libre" data-id="7" data-puestos="6">M7<br><small>6 puestos</small></div></div>
+                            <div class="col-3 col-md-2"><div class="mesa libre" data-id="8" data-puestos="6">M8<br><small>6 puestos</small></div></div>
+                        </div>
+
+                        <div class="input-group mb-2" style="max-width: 420px;">
+                            <input id="personasGrupo" type="number" min="1" class="form-control" placeholder="Grupo sin reserva (personas)">
+                            <button class="btn btn-main" id="btnGrupo">¿Cabe?</button>
+                        </div>
+                        <div id="grupoOk" class="alert alert-success d-none"></div>
+                        <div id="grupoNo" class="alert alert-danger d-none">No se puede sentar sin sacar a nadie.</div>
+                        <small class="text-muted">Se sienta en una mesa o en dos vecinas, sin sacar a nadie que ya está comiendo.</small>
+                    </div>
+
+                    <!-- Reservas -->
+                    <div class="tab-pane fade" id="tab-reservas">
+                        <h4 class="mb-3">Reservas</h4>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover bg-white align-middle">
+                                <thead>
+                                    <tr>
+                                            <th>Cliente</th>
+                                            <th>Fecha</th>
+                                            <th>Hora</th>
+                                            <th>Personas</th>
+                                            <th>Mesas</th>
+                                            <th>Estado</th>
+                                            <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Carlos Mejía</td>
+                                        <td>2026-12-04</td>
+                                        <td>20:00</td>
+                                        <td>7</td>
+                                        <td>M4 + M5</td>
+                                        <td class="estado">confirmada</td>
+                                        <td><button class="btn btn-sm btn-outline-danger" data-accion="cancelar">Cancelar</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Inventario -->
+                    <div class="tab-pane fade" id="tab-inventario">
+                        <h4 class="mb-3">Inventario</h4>
+                        <h6>Ingredientes</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover bg-white align-middle">
+                                <thead>
+                                    <tr>
+                                            <th>Ingrediente</th>
+                                            <th>Stock</th>
+                                            <th>Mínimo</th>
+                                            <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Grano de café</td><td>900 g</td><td>500</td><td><span class="badge bg-success">OK</span></td></tr>
+                                    <tr><td>Leche</td><td>4000 ml</td><td>2000</td><td><span class="badge bg-success">OK</span></td></tr>
+                                    <tr><td>Jarabe de caramelo</td><td>500 ml</td><td>200</td><td><span class="badge bg-success">OK</span></td></tr>
+                                    <tr><td>Jarabe de vainilla</td><td>400 ml</td><td>200</td><td><span class="badge bg-success">OK</span></td></tr>
+                                    <tr><td>Chocolate en polvo</td><td>600 g</td><td>300</td><td><span class="badge bg-success">OK</span></td></tr>
+                                    <tr><td>Limón</td><td>20 unidad</td><td>10</td><td><span class="badge bg-success">OK</span></td></tr>
+                                    <tr><td>Naranja</td><td>30 unidad</td><td>10</td><td><span class="badge bg-success">OK</span></td></tr>
+                                    <tr><td>Masa de galleta</td><td>25 unidad</td><td>10</td><td><span class="badge bg-success">OK</span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <h6>Qué dejas de poder vender primero</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover bg-white align-middle">
+                                <thead>
+                                    <tr>
+                                            <th>Producto</th>
+                                            <th>Se pueden preparar</th>
+                                            <th>Ingrediente limitante</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Jarra de limonada</td><td><span class="badge bg-danger">3</span></td><td>Limón</td></tr>
+                                    <tr><td>Jugo de naranja</td><td><span class="badge bg-secondary">7</span></td><td>Naranja</td></tr>
+                                    <tr><td>Chocolate caliente</td><td><span class="badge bg-secondary">15</span></td><td>Chocolate en polvo</td></tr>
+                                    <tr><td>Latte</td><td><span class="badge bg-secondary">18</span></td><td>Leche</td></tr>
+                                    <tr><td>Mocca</td><td><span class="badge bg-secondary">22</span></td><td>Leche</td></tr>
+                                    <tr><td>Galleta chips</td><td><span class="badge bg-secondary">25</span></td><td>Masa de galleta</td></tr>
+                                    <tr><td>Galleta de avena</td><td><span class="badge bg-secondary">25</span></td><td>Masa de galleta</td></tr>
+                                    <tr><td>Capuchino</td><td><span class="badge bg-secondary">26</span></td><td>Leche</td></tr>
+                                    <tr><td>Espresso</td><td><span class="badge bg-secondary">50</span></td><td>Grano de café</td></tr>
+                                    <tr><td>Americano</td><td><span class="badge bg-secondary">50</span></td><td>Grano de café</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <small class="text-muted">Cada producto se mide por separado; la leche y el grano se comparten.</small>
+                    </div>
+
+                    <!-- Facturación -->
+                    <div class="tab-pane fade" id="tab-facturacion">
+                        <h4 class="mb-3">Facturación</h4>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover bg-white align-middle">
+                                <thead>
+                                    <tr>
+                                            <th>N.º</th>
+                                            <th>Cliente</th>
+                                            <th>Empleado</th>
+                                            <th>Total</th>
+                                            <th>Pago</th>
+                                            <th>Estado</th>
+                                            <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr data-numero="FAC-0001" data-empleado="Ana" data-pago="efectivo">
+                                        <td>FAC-0001</td>
+                                        <td>Carlos Mejía</td>
+                                        <td>Ana</td>
+                                        <td>$21.000</td>
+                                        <td>efectivo</td>
+                                        <td><span class="badge bg-success estado">pagada</span></td>
+                                        <td><button class="btn btn-sm btn-outline-danger" data-accion="anular">Anular</button></td>
+                                    </tr>
+                                    <tr data-numero="FAC-0002" data-empleado="Ana" data-pago="tarjeta">
+                                        <td>FAC-0002</td>
+                                        <td>Laura Torres</td>
+                                        <td>Ana</td>
+                                        <td>$12.750</td>
+                                        <td>tarjeta</td>
+                                        <td><span class="badge bg-success estado">pagada</span></td>
+                                        <td><button class="btn btn-sm btn-outline-danger" data-accion="anular">Anular</button></td>
+                                    </tr>
+                                    <tr data-numero="FAC-0008" data-empleado="Ana" data-pago="tarjeta">
+                                        <td>FAC-0008</td>
+                                        <td>Sofía Herrera</td>
+                                        <td>Ana</td>
+                                        <td>$33.150</td>
+                                        <td>tarjeta</td>
+                                        <td><span class="badge bg-success estado">pagada</span></td>
+                                        <td><button class="btn btn-sm btn-outline-danger" data-accion="anular">Anular</button></td>
+                                    </tr>
+                                    <tr data-numero="FAC-0013" data-empleado="Luis" data-pago="efectivo">
+                                        <td>FAC-0013</td>
+                                        <td>Mostrador</td>
+                                        <td>Luis</td>
+                                        <td>$5.800</td>
+                                        <td>efectivo</td>
+                                        <td><span class="badge bg-success estado">pagada</span></td>
+                                        <td><button class="btn btn-sm btn-outline-danger" data-accion="anular">Anular</button></td>
+                                    </tr>
+                                    <tr data-numero="FAC-0014" data-empleado="Luis" data-pago="efectivo">
+                                        <td>FAC-0014</td>
+                                        <td>Mostrador</td>
+                                        <td>Luis</td>
+                                        <td>$5.800</td>
+                                        <td>efectivo</td>
+                                        <td><span class="badge bg-success estado">pagada</span></td>
+                                        <td><button class="btn btn-sm btn-outline-danger" data-accion="anular">Anular</button></td>
+                                    </tr>
+                                    <tr data-numero="FAC-0015" data-empleado="Luis" data-pago="efectivo">
+                                        <td>FAC-0015</td>
+                                        <td>Mostrador</td>
+                                        <td>Luis</td>
+                                        <td>$5.800</td>
+                                        <td>efectivo</td>
+                                        <td><span class="badge bg-success estado">pagada</span></td>
+                                        <td><button class="btn btn-sm btn-outline-danger" data-accion="anular">Anular</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Usuarios -->
+                    <div class="tab-pane fade" id="tab-usuarios">
+                        <h4 class="mb-3">Usuarios</h4>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover bg-white align-middle">
+                                <thead>
+                                    <tr>
+                                            <th>Nombre</th>
+                                            <th>Correo</th>
+                                            <th>Rol</th>
+                                            <th>Racha fiel</th>
+                                            <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Admin Cafetería</td>
+                                        <td>admin@cafeteria.test</td>
+                                        <td>admin</td>
+                                        <td>0 días</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Ana Gómez</td>
+                                        <td>ana@cafeteria.test</td>
+                                        <td>cajero</td>
+                                        <td>0 días</td>
+                                        <td><button class="btn btn-sm btn-outline-danger" data-accion="eliminar">Eliminar</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Luis Pardo</td>
+                                        <td>luis@cafeteria.test</td>
+                                        <td>cajero</td>
+                                        <td>0 días</td>
+                                        <td><button class="btn btn-sm btn-outline-danger" data-accion="eliminar">Eliminar</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Marta Ruiz</td>
+                                        <td>marta@cafeteria.test</td>
+                                        <td>barista</td>
+                                        <td>0 días</td>
+                                        <td><button class="btn btn-sm btn-outline-danger" data-accion="eliminar">Eliminar</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Laura Torres</td>
+                                        <td>laura@correo.test</td>
+                                        <td>cliente</td>
+                                        <td>4 días ⭐</td>
+                                        <td><button class="btn btn-sm btn-outline-danger" data-accion="eliminar">Eliminar</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Carlos Mejía</td>
+                                        <td>carlos@correo.test</td>
+                                        <td>cliente</td>
+                                        <td>0 días</td>
+                                        <td><button class="btn btn-sm btn-outline-danger" data-accion="eliminar">Eliminar</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Sofía Herrera</td>
+                                        <td>sofia@correo.test</td>
+                                        <td>cliente</td>
+                                        <td>0 días</td>
+                                        <td><button class="btn btn-sm btn-outline-danger" data-accion="eliminar">Eliminar</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Andrés Cruz</td>
+                                        <td>andres@oficina.test</td>
+                                        <td>cliente</td>
+                                        <td>0 días</td>
+                                        <td><button class="btn btn-sm btn-outline-danger" data-accion="eliminar">Eliminar</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Ranking semanal -->
+                    <div class="tab-pane fade" id="tab-ranking">
+                        <h4 class="mb-3">Ranking semanal</h4>
+                        <p class="text-muted">
+                            Semana pasada, ordenado por <b>ganancia</b> (precio − costo), no por unidades.
+                            Si hay empate en el 3.er lugar, entran todos.
+                        </p>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover bg-white align-middle">
+                                <thead>
+                                    <tr>
+                                            <th>#</th>
+                                            <th>Producto</th>
+                                            <th>Unidades</th>
+                                            <th>Ganancia</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>1</td><td>Latte</td><td>3</td><td>$17.400</td></tr>
+                                    <tr><td>2</td><td>Capuchino</td><td>3</td><td>$16.500</td></tr>
+                                    <tr><td>3</td><td>Sándwich jamón y queso</td><td>2</td><td>$14.000</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Cola de preparación -->
+                    <div class="tab-pane fade" id="tab-cola">
+                        <h4 class="mb-3">Cola de preparación</h4>
+                        <p class="text-muted">
+                            Puntaje = 10 de ventaja si es domicilio + 1 por minuto de espera:
+                            los domicilios salen rápido, pero nadie espera eternamente.
+                        </p>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover bg-white align-middle">
+                                <thead>
+                                    <tr>
+                                            <th>Orden</th>
+                                            <th>Pedido</th>
+                                            <th>Tipo</th>
+                                            <th>Espera</th>
+                                            <th>Puntaje</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>1</td><td>#13</td><td>mesa</td><td>30 min</td><td>30</td></tr>
+                                    <tr><td>2</td><td>#14</td><td>domicilio</td><td>18 min</td><td>28</td></tr>
+                                    <tr><td>3</td><td>#15</td><td>domicilio</td><td>12 min</td><td>22</td></tr>
+                                    <tr><td>4</td><td>#16</td><td>domicilio</td><td>2 min</td><td>12</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Caja y cambio -->
+                    <div class="tab-pane fade" id="tab-caja">
+                        <h4 class="mb-3">Caja y cambio</h4>
+                        <p class="text-muted">Cambio con la menor cantidad de piezas, usando solo lo que hay en caja.</p>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover bg-white align-middle" id="tablaCaja">
+                                <thead>
+                                    <tr>
+                                            <th>Billete/moneda</th>
+                                            <th>Cantidad</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr data-valor="100000"><td>$100.000</td><td>2</td></tr>
+                                    <tr data-valor="50000"><td>$50.000</td><td>3</td></tr>
+                                    <tr data-valor="20000"><td>$20.000</td><td>6</td></tr>
+                                    <tr data-valor="10000"><td>$10.000</td><td>5</td></tr>
+                                    <tr data-valor="5000"><td>$5.000</td><td>4</td></tr>
+                                    <tr data-valor="2000"><td>$2.000</td><td>3</td></tr>
+                                    <tr data-valor="1000"><td>$1.000</td><td>20</td></tr>
+                                    <tr data-valor="500"><td>$500</td><td>30</td></tr>
+                                    <tr data-valor="200"><td>$200</td><td>25</td></tr>
+                                    <tr data-valor="100"><td>$100</td><td>40</td></tr>
+                                    <tr data-valor="50"><td>$50</td><td>50</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="row g-2" style="max-width: 480px;">
+                            <div class="col"><input id="totalCambio" type="number" class="form-control" placeholder="Total"></div>
+                            <div class="col"><input id="recibidoCambio" type="number" class="form-control" placeholder="Recibido"></div>
+                            <div class="col-auto"><button class="btn btn-main" id="btnCambio">Calcular</button></div>
+                        </div>
+                        <div id="cambioOk" class="alert alert-success mt-3 d-none"></div>
+                        <div id="cambioNo" class="alert alert-danger mt-3 d-none">
+                            No alcanza el cambio con lo que hay en caja. Pide al cliente un monto más justo.
+                        </div>
+                        <div id="cambioInvalido" class="alert alert-warning mt-3 d-none">
+                            Ingresa montos válidos (múltiplos de $50, recibido ≥ total).
+                        </div>
+                    </div>
+
+                    <!-- Alertas -->
+                    <div class="tab-pane fade" id="tab-alertas">
+                        <h4 class="mb-3">Alertas</h4>
+                        <div id="sinAlertas" class="alert alert-light">
+                            Sin alertas. Prueba anular en Facturación una factura pagada en efectivo.
+                        </div>
+                        <div id="listaAlertas"></div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Plantilla (no se ve; JS solo la copia y rellena) -->
+        <template id="plantillaAlerta">
+            <div class="alert alert-danger">🚨 <span class="texto"></span></div>
+        </template>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="JS/app.js"></script>
+    <!-- <script src="JS/admin.js"></script> -->
+</body>
+
+</html>
